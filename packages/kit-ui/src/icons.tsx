@@ -49,12 +49,18 @@ export function ClipboardIcon() {
   );
 }
 
-/** Kotilo mark from the mockup title bar (mauve square drawn by the caller). */
-export function LogoMark({ size = 13 }: { size?: number }) {
+/** The app icon's mark (apps/desktop/assets/icon.svg): Kotilo snail with a wrench tail. The caller draws the tile. */
+export function LogoMark({ size = 18 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="var(--kit-base)" strokeWidth="2.5" aria-hidden="true">
-      <path d="M12 3a9 9 0 1 1-6.4 15.4" />
-      <path d="M12 8a4 4 0 1 1-2.8 6.8" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="var(--kit-mauve)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M28 30a4 4 0 0 1 4 4a8 8 0 0 1-8 8a12 12 0 0 1-12-12a16 16 0 0 1 16-16a20 20 0 0 1 20 20" />
+        <path d="M4.5 45.6A6.5 6.5 0 1 1 4.5 54.4" />
+        <path d="M17.5 50H50a6 6 0 0 0 6-6V34" />
+        <path d="M54 30L51 20M58 30L61 21" strokeWidth="3" />
+      </g>
+      <circle cx="51" cy="18" r="3" fill="var(--kit-yellow)" />
+      <circle cx="61" cy="19" r="3" fill="var(--kit-yellow)" />
     </svg>
   );
 }

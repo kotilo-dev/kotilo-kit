@@ -58,7 +58,8 @@
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  background: var(--kit-mauve);
+  background: var(--kit-base);
+  box-shadow: inset 0 0 0 1px var(--kit-s0);
   display: flex;
   align-items: center;
   justify-content: center;

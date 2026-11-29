@@ -1,5 +1,6 @@
 import type { Host } from './host.js';
 import type { Tr } from './settingsParts.js';
+import { LogoMark } from './icons.js';
 
 const LINKS: [string, string][] = [
   ['settings.about.website', 'kotilo.dev'],
@@ -32,7 +33,9 @@ export function SettingsAbout({
       </div>
 
       <section className="kf-settings-card kf-about">
-        <span className="kf-logo kf-logo-lg" aria-hidden="true" />
+        <span className="kf-logo kf-logo-lg" aria-hidden="true">
+          <LogoMark size={38} />
+        </span>
         <span className="kf-row-text">
           <span className="kf-about-title">
             <span className="kf-about-name">Kotilo Kit</span>
