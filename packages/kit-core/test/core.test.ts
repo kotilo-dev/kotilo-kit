@@ -84,6 +84,13 @@ describe('i18n', () => {
     expect(t('tr', 'no.such.key')).toBe('no.such.key');
   });
 
+  it('picks the singular or plural word for a count, also when the count is preformatted', () => {
+    expect(t('en', 'ui.toolCount', { tools: 31, plugins: 1 })).toBe('31 tools · 1 plugin');
+    expect(t('en', 'ui.toolCount', { tools: '1,234', plugins: 0 })).toBe('1,234 tools · 0 plugins');
+    expect(t('en', 'settings.pipelines.files', { n: 1 })).toBe('1 file');
+    expect(t('tr', 'ui.toolCount', { tools: 31, plugins: 1 })).toBe('31 araç · 1 eklenti');
+  });
+
   it('formats ToolErrors and unexpected errors without throwing', () => {
     expect(errorMessage('tr', new ToolError('error.time.tz', { tz: 'X' }))).toBe('Bilinmeyen saat dilimi: X');
     expect(errorMessage('en', new TypeError('boom'))).toBe('Unexpected error: boom');

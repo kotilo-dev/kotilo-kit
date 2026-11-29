@@ -61,7 +61,7 @@ describe('FullWindow plugins', () => {
     const { host } = makeHost({ shout: SHOUT, broken: BROKEN });
     render(<FullWindow host={host} registry={registry} version="1.1.0" />);
     await pluginsLoaded();
-    expect(screen.getByText(`${registry.tools.length} tools · 1 plugins`)).toBeTruthy();
+    expect(screen.getByText(`${registry.tools.length} tools · 1 plugin`)).toBeTruthy();
     await click(screen.getByRole('link', { name: /Shout/ }));
     await type(screen.getByRole('textbox', { name: 'Input' }), 'hey');
     await waitFor(() => expect(document.querySelector('.kf-out')!.textContent).toBe('HEY!'));
