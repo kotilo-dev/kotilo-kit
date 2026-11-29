@@ -72,6 +72,8 @@ export function OptionControl({ option: o, value, onChange, label, valueLabel, i
             id={id}
             className="kf-text"
             style={monoFamily ? { fontFamily: monoFamily } : undefined}
+            // grow with the value (a regex pattern) instead of one width for every text option ("gm" flags)
+            size={Math.min(48, Math.max(12, String(value).length + 2))}
             value={String(value)}
             spellCheck={false}
             onChange={(e) => onChange(e.target.value)}
