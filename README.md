@@ -27,7 +27,7 @@ Part of [Kotilo](https://kotilo.dev) · **[User guide (wiki)](https://github.com
 
 ## Install
 
-Installers for Windows (MSI / setup.exe), macOS (universal .dmg) and Linux (.AppImage / .deb) are attached to every [GitHub release](https://github.com/kotilo-dev/kotilo-kit/releases/latest). The MSI, setup.exe, dmg and deb are each ≤ 25 MB (the AppImage embeds WebKitGTK and is ~80 MB). All of them work offline. Each release also carries the CLI as a single file, `kotilo-kit-cli-<version>.cjs` (Node ≥ 20).
+Installers for Windows (MSI / setup.exe), macOS (universal .dmg) and Linux (.AppImage / .deb) are attached to every [GitHub release](https://github.com/kotilo-dev/kotilo-kit/releases/latest). The MSI, setup.exe, dmg and deb are each ≤ 25 MB (the AppImage embeds WebKitGTK and is ~80 MB). All of them work offline. Each release also carries the CLI as a single file, `kotilo-kit-cli-v<version>.cjs` (Node ≥ 20).
 
 Package manager manifests for winget, Homebrew and the AUR are attached to every release, but they are not submitted to those repositories yet, so `winget install` / `brew install` / `yay -S` do not find Kit for now.
 
@@ -53,7 +53,7 @@ Options, examples and detection rules for each tool are in [`docs/04-tool-catalo
 
 ## CLI
 
-From a release, run the single-file CLI with Node: `node kotilo-kit-cli-1.1.3.cjs base64 decode < in.txt`. In a clone of this repo, `pnpm kit …` runs the same CLI from source. Below, `kotilo kit` stands for either.
+From a release, run the single-file CLI with Node: `node kotilo-kit-cli-v1.1.3.cjs base64 decode < in.txt`. In a clone of this repo, `pnpm kit …` runs the same CLI from source. Below, `kotilo kit` stands for either.
 
 ```sh
 pnpm i
