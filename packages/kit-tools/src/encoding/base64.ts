@@ -16,6 +16,8 @@ type Opts = { mode: 'encode' | 'decode'; urlSafe: boolean; wrap: number };
 export function looksLikeBase64(input: string): number {
   const s = input.trim();
   if (s.length < 8 || s.length > 10_000_000) return 0;
+  // wrapped base64 breaks lines; spaces or tabs inside mean words ("kotilo-kit sample payload")
+  if (/[ \t]/.test(s)) return 0;
   const compact = s.replace(/\s+/g, '');
   const std = BASE64_RE.test(compact) && compact.length % 4 === 0;
   const url = BASE64URL_RE.test(compact) && compact.length % 4 !== 1;

@@ -19,6 +19,12 @@ describe('base64 helpers', () => {
     }
   });
 
+  it('detect skips words separated by spaces but keeps line-wrapped base64', () => {
+    expect(base64.detect!('kotilo-kit sample payload')).toBe(0);
+    expect(base64.detect!('aGVsbG8g\tS290aWxv')).toBe(0);
+    expect(base64.detect!('aGVsbG8gS290aWxv\nIEtpdCE=')).toBeGreaterThan(0);
+  });
+
   it('matches the platform encoder', () => {
     const bytes = pseudoRandom(100);
     expect(base64Encode(bytes)).toBe(Buffer.from(bytes).toString('base64'));
