@@ -15,8 +15,12 @@ function detectPlatform(): Platform {
 const NODE_PLATFORM: Record<Platform, string> = { mac: 'darwin', windows: 'win32', linux: 'linux' };
 
 /** Read config.toml through the Rust bridge; a broken file falls back to defaults instead of crashing. */
+function configDefaults(platform: Platform): KitConfig {
+  return defaultConfig({ locale: localeFromTag(navigator.language), platform: NODE_PLATFORM[platform] });
+}
+
 async function loadConfig(platform: Platform): Promise<KitConfig> {
-  const defaults = defaultConfig({ locale: localeFromTag(navigator.language), platform: NODE_PLATFORM[platform] });
+  const defaults = configDefaults(platform);
   try {
     return parseConfig(await invoke<string>('config_read'), defaults);
   } catch (e) {
@@ -27,16 +31,23 @@ async function loadConfig(platform: Platform): Promise<KitConfig> {
 
 /**
  * ConfigStore persisted to config.toml. Every write is broadcast so the other windows
- * (palette / main / toast each have their own JS context) stay in sync.
+ * (palette / main / toast each have their own JS context) stay in sync. The shell broadcasts
+ * hand edits of the file the same way (lib.rs watch_config); a key removed there falls back
+ * to its default, as it would on the next launch.
  */
-function tauriConfigStore(initial: KitConfig): ConfigStore {
+function tauriConfigStore(initial: KitConfig, defaults: KitConfig): ConfigStore {
   let current = initial;
   const subs = new Set<(c: KitConfig) => void>();
   const notify = () => subs.forEach((cb) => cb(current));
   void listen<string>('config:changed', (e) => {
     const text = e.payload;
     if (text === stringifyConfig(current)) return;
-    current = parseConfig(text, current);
+    try {
+      current = parseConfig(text, defaults);
+    } catch (err) {
+      console.warn('[kit] config.toml change ignored, it does not parse', err);
+      return;
+    }
     notify();
   });
   return {
@@ -57,7 +68,7 @@ function tauriConfigStore(initial: KitConfig): ConfigStore {
 
 export async function createTauriHost(): Promise<Host> {
   const platform = detectPlatform();
-  const config = tauriConfigStore(await loadConfig(platform));
+  const config = tauriConfigStore(await loadConfig(platform), configDefaults(platform));
   return {
     platform,
     locale: config.get().general.locale,

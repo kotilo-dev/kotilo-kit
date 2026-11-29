@@ -42,6 +42,8 @@ struct AppState {
     tray_locale: Mutex<String>,
     /// The global shortcut currently registered (Settings › Shortcuts swaps it via hotkey_set).
     hotkey: Mutex<Option<tauri_plugin_global_shortcut::Shortcut>>,
+    /// config.toml as the app last read or wrote it; the watcher only reacts to other writers.
+    config_text: Mutex<String>,
 }
 
 // ---------- config.toml (same location as kit-core `configDir`) ----------
@@ -149,27 +151,88 @@ fn themes_write(contents: String) -> Result<(), String> {
 fn config_write(app: AppHandle, contents: String) -> Result<(), String> {
     let dir = config_dir();
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let tmp = dir.join("config.toml.tmp");
-    fs::write(&tmp, contents.as_bytes()).map_err(|e| e.to_string())?;
-    fs::rename(&tmp, config_path()).map_err(|e| e.to_string())?;
-    sync_theme_checks(&app);
-    // Settings › General › Language: tray labels follow without a restart
+    {
+        // held across the write so the watcher never sees our own file with a stale `config_text`
+        let state = app.state::<AppState>();
+        let mut known = state.config_text.lock().unwrap();
+        let tmp = dir.join("config.toml.tmp");
+        fs::write(&tmp, contents.as_bytes()).map_err(|e| e.to_string())?;
+        fs::rename(&tmp, config_path()).map_err(|e| e.to_string())?;
+        *known = contents;
+    }
+    sync_tray(&app);
+    Ok(())
+}
+
+/// Tray check mark and labels follow the config (Settings › General › Language, no restart).
+fn sync_tray(app: &AppHandle) {
+    sync_theme_checks(app);
     let locale = shell_settings().locale;
     let changed = *app.state::<AppState>().tray_locale.lock().unwrap() != locale;
     if changed {
-        if let (Some(tray), Ok(menu)) = (app.tray_by_id("kit"), build_menu(&app)) {
+        if let (Some(tray), Ok(menu)) = (app.tray_by_id("kit"), build_menu(app)) {
             let _ = tray.set_menu(Some(menu));
         }
     }
-    Ok(())
+}
+
+const CONFIG_POLL: Duration = Duration::from_millis(1000);
+
+/// Settings › General promises that hand edits to config.toml apply immediately. Polls the file's
+/// mtime (a stat per second; survives editors that save by rename) and, when another program changed
+/// it, broadcasts `config:changed` like an in-app write so every window and the tray pick it up.
+fn watch_config(app: AppHandle) {
+    std::thread::spawn(move || {
+        let modified = || fs::metadata(config_path()).and_then(|m| m.modified()).ok();
+        let mut seen = modified();
+        loop {
+            std::thread::sleep(CONFIG_POLL);
+            let now = modified();
+            if now == seen {
+                continue;
+            }
+            seen = now;
+            let text = read_config_text();
+            // empty = an editor mid-save (or the file was deleted); broken = mid-edit. Keep the current settings.
+            if text.trim().is_empty() || text.parse::<toml::Value>().is_err() {
+                continue;
+            }
+            {
+                let state = app.state::<AppState>();
+                let mut known = state.config_text.lock().unwrap();
+                if *known == text {
+                    continue;
+                }
+                *known = text.clone();
+            }
+            let _ = app.emit("config:changed", text);
+            sync_tray(&app);
+            #[cfg(desktop)]
+            {
+                let hotkey = shell_settings().hotkey;
+                match hotkey.parse() {
+                    Ok(next) => {
+                        if let Err(e) = swap_hotkey(&app, next) {
+                            eprintln!("[kit] could not register global shortcut {hotkey}: {e}");
+                        }
+                    }
+                    Err(e) => eprintln!("[kit] config.toml hotkey {hotkey} is not a shortcut: {e}"),
+                }
+            }
+        }
+    });
 }
 
 /// Settings › Shortcuts: register the new global shortcut first and drop the old one only after
 /// that worked, so a combo another app owns leaves the current shortcut in place.
 #[tauri::command]
 fn hotkey_set(app: AppHandle, accelerator: String) -> Result<(), String> {
-    use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};
-    let next: Shortcut = accelerator.parse().map_err(|e| format!("{e}"))?;
+    let next = accelerator.parse().map_err(|e| format!("{e}"))?;
+    swap_hotkey(&app, next)
+}
+
+fn swap_hotkey(app: &AppHandle, next: tauri_plugin_global_shortcut::Shortcut) -> Result<(), String> {
+    use tauri_plugin_global_shortcut::GlobalShortcutExt;
     let state = app.state::<AppState>();
     let mut current = state.hotkey.lock().unwrap();
     if *current == Some(next) {
@@ -565,6 +628,8 @@ pub fn run() {
             }
 
             build_tray(app.handle())?;
+            *app.state::<AppState>().config_text.lock().unwrap() = read_config_text();
+            watch_config(app.handle().clone());
             // Settings › General › Start hidden (default): off = the full window opens at launch too
             if !shell_settings().start_hidden {
                 show_main(app.handle());
