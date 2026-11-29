@@ -516,21 +516,23 @@ export function FullWindow({ host, registry: builtinRegistry, version }: FullWin
         ) : (
         /* ---------- tool panel ---------- */
         <main className="kf-main">
-          <div className="kf-head">
-            <h1>{tool.name[locale]}</h1>
-            {headerOptions.map((o) => (
-              <OptionControl
-                key={o.key}
-                id={`kf-opt-${o.key}`}
-                option={o}
-                value={opts[o.key]!}
-                onChange={(v) => setOption(o.key, v)}
-                label={optLabel(o.key)}
-                valueLabel={(v) => valueLabel(o.key, v)}
-                monoFamily={mono.fontFamily}
-              />
-            ))}
-            <span className="kf-spacer" />
+          <div className="kf-head kf-tool-head">
+            {/* title + options wrap among themselves; "Add to pipeline" stays on the first row */}
+            <div className="kf-head-main">
+              <h1>{tool.name[locale]}</h1>
+              {headerOptions.map((o) => (
+                <OptionControl
+                  key={o.key}
+                  id={`kf-opt-${o.key}`}
+                  option={o}
+                  value={opts[o.key]!}
+                  onChange={(v) => setOption(o.key, v)}
+                  label={optLabel(o.key)}
+                  valueLabel={(v) => valueLabel(o.key, v)}
+                  monoFamily={mono.fontFamily}
+                />
+              ))}
+            </div>
             <span className="kf-menu-anchor">
               <button
                 className={`kf-btn${menuOpen ? ' kf-btn-open' : ''}`}
