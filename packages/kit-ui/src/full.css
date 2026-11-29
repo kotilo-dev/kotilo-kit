@@ -433,7 +433,7 @@
   line-height: 1.6;
   color: var(--kit-green);
   white-space: pre-wrap;
-  word-break: break-all;
+  overflow-wrap: anywhere;
   overflow: auto;
   outline: none;
   user-select: text;
