@@ -6,7 +6,7 @@ Goal: **clipboard → result in two keystrokes.** Copy a JWT, press `Ctrl+Shift+
 
 > **Status: 1.1.2.** 31 built-in tools, the CLI, the desktop palette and full window, 7 themes, pipelines (chain tools, save them as TOML) and sandboxed plugins, including signed installs from [kit-tools](https://github.com/kotilo-dev/kit-tools). Every Settings section works: general, appearance, shortcuts (change the global shortcut without a restart), clipboard detection, plugins, pipelines, privacy and about; hand edits of `config.toml` apply without a restart. See the [roadmap](#roadmap).
 
-Part of [Kotilo](https://kotilo.dev) · Türkçe: [aşağıda](#türkçe)
+Part of [Kotilo](https://kotilo.dev) · **[User guide (wiki)](https://github.com/kotilo-dev/kotilo-kit/wiki)** · Türkçe: [aşağıda](#türkçe)
 
 <p align="center">
   <img src="docs/screenshots/palette.png" width="560" alt="The Kotilo Kit palette: a JWT on the clipboard is detected and JWT decode is suggested; recently used tools below">
@@ -27,13 +27,9 @@ Part of [Kotilo](https://kotilo.dev) · Türkçe: [aşağıda](#türkçe)
 
 ## Install
 
-Installers for Windows (MSI / setup.exe), macOS (universal .dmg) and Linux (.AppImage / .deb) are attached to every [GitHub release](https://github.com/kotilo-dev/kotilo-kit/releases). The MSI, setup.exe, dmg and deb are each ≤ 25 MB (the AppImage embeds WebKitGTK and is ~80 MB). All of them work offline. After 1.0 the package managers follow:
+Installers for Windows (MSI / setup.exe), macOS (universal .dmg) and Linux (.AppImage / .deb) are attached to every [GitHub release](https://github.com/kotilo-dev/kotilo-kit/releases/latest). The MSI, setup.exe, dmg and deb are each ≤ 25 MB (the AppImage embeds WebKitGTK and is ~80 MB). All of them work offline. Each release also carries the CLI as a single file, `kotilo-kit-cli-<version>.cjs` (Node ≥ 20).
 
-```sh
-winget install Kotilo.KotiloKit              # Windows
-brew install --cask kotilo-dev/tap/kotilo-kit   # macOS
-yay -S kotilo-kit-bin                        # Arch (AUR)
-```
+Package manager manifests for winget, Homebrew and the AUR are attached to every release, but they are not submitted to those repositories yet, so `winget install` / `brew install` / `yay -S` do not find Kit for now.
 
 The builds are not code-signed yet. On Windows, SmartScreen shows "unknown publisher". On macOS, open the app the first time with right-click › Open. The release process is described in [`packaging/README.md`](packaging/README.md).
 
@@ -57,6 +53,8 @@ Options, examples and detection rules for each tool are in [`docs/04-tool-catalo
 
 ## CLI
 
+From a release, run the single-file CLI with Node: `node kotilo-kit-cli-1.1.2.cjs base64 decode < in.txt`. In a clone of this repo, `pnpm kit …` runs the same CLI from source. Below, `kotilo kit` stands for either.
+
 ```sh
 pnpm i
 pnpm kit list
@@ -70,14 +68,11 @@ pnpm kit jwt --help
 
 Bare words select option values (`base64 decode` = `base64 --mode decode`). `--json` prints the result with metadata. Errors go to stderr with exit code 1. Messages follow your locale (`KOTILO_LANG=tr` or `--lang tr`).
 
-## Desktop (palette)
+## Desktop app
 
-```sh
-pnpm dev               # Tauri dev: hidden palette window + tray
-pnpm build:desktop     # release build
-```
+Press `Ctrl+Shift+K` (`Cmd+Shift+K` on macOS) anywhere. Tools that recognize your clipboard appear under **Suggested**. `Enter` runs the selected one and puts the result on the clipboard. `Ctrl+Enter` opens the tool in the full window, `Tab` shows its options, and `Alt+letter` switches an option. `Ctrl+1…9` runs a row directly. Clipboard detection asks for consent on first launch, and no clipboard content is ever stored. The full window (tray › Open, or `Ctrl+Enter` from the palette) has every tool in a sidebar with live input → output. `Ctrl+K` searches, and pasting recognized content into the search opens the matching tool. `Ctrl+Shift+C` copies the output and `Ctrl+L` clears the input.
 
-Press `Ctrl+Shift+K` (`Cmd+Shift+K` on macOS) anywhere. Tools that recognize your clipboard appear under **Suggested**. `Enter` runs the selected one and puts the result on the clipboard. `Ctrl+Enter` opens the tool in the full window, `Tab` shows its options, and `Alt+letter` switches an option. `Ctrl+1…9` runs a row directly. Clipboard detection asks for consent on first launch, and no clipboard content is ever stored. The full window (tray › Open, or `Ctrl+Enter` from the palette) has every tool in a sidebar with live input → output. `Ctrl+K` searches, and pasting recognized content into the search opens the matching tool. `Ctrl+Shift+C` copies the output and `Ctrl+L` clears the input. Requires the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+Settings (gear icon in the full window) has eight sections: General, Appearance, Shortcuts, Clipboard detection, Plugins, Pipelines, Privacy and About. Every setting lives in one file, `<config>/config.toml`; you can also edit it by hand and Kit applies the change within about a second. The [wiki](https://github.com/kotilo-dev/kotilo-kit/wiki) walks through every screen.
 
 ## Pipelines and plugins
 
@@ -134,13 +129,17 @@ pnpm i
 pnpm test                              # vitest: core, tools, tools-spec tables, detect fixtures, i18n, CLI
 pnpm lint                              # eslint + tsc
 pnpm --filter @kotilo/kit-cli build    # apps/cli/dist/kotilo.cjs (single file)
+pnpm dev                               # desktop app in Tauri dev mode: hidden palette window + tray
+pnpm build:desktop                     # desktop release build
 ```
+
+The desktop app needs the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```
 packages/kit-core    defineTool, registry + search, detect, i18n (EN/TR), config (TOML)
 packages/kit-tools   built-in tools: src/<category>/<id>.ts
 packages/kit-themes  docs/05-themes.toml → --kit-* CSS variables
-packages/kit-ui      React: Palette, Toast, Host interface (shell adapter)
+packages/kit-ui      React: palette, full window, Settings, pipeline editor, toast; Host interface (shell adapter)
 apps/desktop         Tauri shell: windows, global shortcut, tray, clipboard
 apps/cli             kotilo kit …
 tools-spec/          per-tool acceptance tables read by the tests
@@ -159,6 +158,8 @@ Contributing: one tool per PR — `src/<category>/<id>.ts`, i18n entries in `pac
 | **K3** ✓ | Theme system: 7 themes (Catppuccin, Gruvbox, Tokyo Night, Everforest, Nord, Rosé Pine, Dracula), settings, contrast CI |
 | **K4** ✓ | Packaging (winget, AUR, Homebrew), generated tool list, GitHub releases → 1.0 tag |
 | **K5** ✓ (1.1) | Pipelines, plugin loader, `kit add` + signed [`kit-tools`](https://github.com/kotilo-dev/kit-tools) repo |
+| 1.1.1 – 1.1.2 ✓ | Every Settings section, hand edits of `config.toml` applied live, new app icon |
+| Next | Submit to winget, Homebrew and the AUR; code signing |
 
 ## Türkçe
 
