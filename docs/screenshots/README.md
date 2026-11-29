@@ -1,6 +1,6 @@
 # Screenshots
 
-Kotilo Kit 1.1.2, rendered from the real kit-ui components at 2× (Chromium, same engine as WebView2), English UI, fixed clock 2026-11-29 10:00 UTC. `palette.png` has transparent rounded corners; the others are full 1280×800 windows (2560×1600 px).
+Kotilo Kit 1.1.3, rendered from the real kit-ui components at 2× (Chromium, same engine as WebView2), English UI, fixed clock 2026-11-29 10:00 UTC. `palette.png` has transparent rounded corners; the others are full 1280×800 windows (2560×1600 px).
 
 Regenerate them with the harness in [`apps/desktop/screenshots/`](../../apps/desktop/screenshots/README.md): `node apps/desktop/screenshots/capture.mjs`.
 
