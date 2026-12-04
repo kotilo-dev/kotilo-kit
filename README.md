@@ -4,7 +4,7 @@
 
 Goal: **clipboard → result in two keystrokes.** Copy a JWT, press `Ctrl+Shift+K`, hit `Enter` — the decoded payload is on your clipboard.
 
-> **Status: 1.1.3.** 31 built-in tools, the CLI, the desktop palette and full window, 7 themes, pipelines (chain tools, save them as TOML) and sandboxed plugins, including signed installs from [kit-tools](https://github.com/kotilo-dev/kit-tools). Every Settings section works: general, appearance, shortcuts (change the global shortcut without a restart), clipboard detection, plugins, pipelines, privacy and about; hand edits of `config.toml` apply without a restart. See the [roadmap](#roadmap).
+> **Status: 1.1.4.** 31 built-in tools, the CLI, the desktop palette and full window, 7 themes, pipelines (chain tools, save them as TOML) and sandboxed plugins, including signed installs from [kit-tools](https://github.com/kotilo-dev/kit-tools). Every Settings section works: general, appearance, shortcuts (change the global shortcut without a restart), clipboard detection, plugins, pipelines, privacy and about; hand edits of `config.toml` apply without a restart. See the [roadmap](#roadmap).
 
 Part of [Kotilo](https://kotilo.dev) · **[User guide (wiki)](https://github.com/kotilo-dev/kotilo-kit/wiki)** · Türkçe: [aşağıda](#türkçe)
 
@@ -55,7 +55,7 @@ Options, examples and detection rules for each tool are in [`docs/04-tool-catalo
 
 ## CLI
 
-From a release, run the single-file CLI with Node: `node kotilo-kit-cli-v1.1.3.cjs base64 decode < in.txt`. In a clone of this repo, `pnpm kit …` runs the same CLI from source. Below, `kotilo kit` stands for either.
+From a release, run the single-file CLI with Node: `node kotilo-kit-cli-v1.1.4.cjs base64 decode < in.txt`. In a clone of this repo, `pnpm kit …` runs the same CLI from source. Below, `kotilo kit` stands for either.
 
 ```sh
 pnpm i
@@ -161,6 +161,7 @@ Contributing: one tool per PR — `src/<category>/<id>.ts`, i18n entries in `pac
 | **K4** ✓ | Packaging (winget, AUR, Homebrew), generated tool list, GitHub releases → 1.0 tag |
 | **K5** ✓ (1.1) | Pipelines, plugin loader, `kit add` + signed [`kit-tools`](https://github.com/kotilo-dev/kit-tools) repo |
 | 1.1.1 – 1.1.3 ✓ | Every Settings section, hand edits of `config.toml` applied live, new app icon, layout and wording fixes |
+| 1.1.4 ✓ | Code-signed Windows installers (MSI, setup.exe) |
 | Next | Submit to winget, Homebrew and the AUR; macOS signing |
 
 ## Code signing policy
