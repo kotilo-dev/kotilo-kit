@@ -52,10 +52,31 @@ cross-repo tokens.
 
 ## Signing
 
-The installers are **unsigned** for now:
+### Windows (signed from 1.1.4)
 
-- Windows SmartScreen shows "unknown publisher".
-- macOS Gatekeeper blocks the first launch. Use right-click › Open, or `xattr -dr com.apple.quarantine "/Applications/Kotilo Kit.app"`.
+The Windows MSI and setup.exe are Authenticode-signed with a Certum Open Source Code Signing
+certificate. Its key lives in Certum's SimplySign cloud and is unlocked by SimplySign Desktop with a
+one-time code from the maintainer's phone, so signing runs **on the maintainer's machine, not in CI**
+(there is no exportable key and no CI secret).
 
-Signing needs a Windows code-signing certificate and an Apple Developer ID plus notarization. Both are
-added to `release.yml` as secrets when they become available.
+Release flow:
+
+1. Push the `v<version>` tag. `release.yml` builds every platform into a **draft** release, the
+   Windows installers unsigned.
+2. When the workflow is done: log in to SimplySign Desktop, check out the tag, and run
+   `./scripts/release-windows-signed.ps1` (PowerShell 7). It checks the tree, the draft and the
+   certificate, makes one canary signature, builds the MSI and setup.exe with Tauri's
+   `bundle.windows.signCommand` (`scripts/sign.ps1`), verifies every exe/dll inside both installers
+   (valid, our certificate, timestamped, ≤ 25 MB) and uploads them over the draft's unsigned copies.
+   `-NoUpload` builds and verifies only.
+3. Check the draft and publish it. Publishing triggers `packaging.yml`, which reads the sha256 of the
+   **signed** MSI for the winget manifest: never publish before step 2.
+
+Prerequisites: Rust (MSVC), Node + pnpm, the Windows SDK (signtool), 7-Zip, the GitHub CLI.
+The timestamp server is `http://time.certum.pl` (`KIT_SIGN_TIMESTAMP_URL` overrides it).
+
+### macOS (unsigned)
+
+macOS Gatekeeper blocks the first launch. Use right-click › Open, or
+`xattr -dr com.apple.quarantine "/Applications/Kotilo Kit.app"`. Signing needs an Apple Developer ID
+plus notarization; not planned yet.

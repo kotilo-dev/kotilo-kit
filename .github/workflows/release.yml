@@ -65,7 +65,9 @@ jobs:
           projectPath: apps/desktop
           tagName: ${{ github.ref_name }}
           releaseName: Kotilo Kit ${{ github.ref_name }}
-          releaseBody: 'Offline developer toolbox. Checksums are shown next to every asset. Unsigned build: see README › Install.'
+          # The Windows installers are replaced with signed builds before publishing
+          # (scripts/release-windows-signed.ps1; packaging/README.md › Signing).
+          releaseBody: 'Offline developer toolbox. Checksums are shown next to every asset. The Windows MSI and setup.exe are code-signed (Open Source Developer MUSTAFA SADIK); macOS and Linux builds are unsigned: see README › Install.'
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}

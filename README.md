@@ -31,7 +31,9 @@ Installers for Windows (MSI / setup.exe), macOS (universal .dmg) and Linux (.App
 
 Package manager manifests for winget, Homebrew and the AUR are attached to every release, but they are not submitted to those repositories yet, so `winget install` / `brew install` / `yay -S` do not find Kit for now.
 
-The builds are not code-signed yet. On Windows, SmartScreen shows "unknown publisher". On macOS, open the app the first time with right-click › Open. The release process is described in [`packaging/README.md`](packaging/README.md).
+**Windows:** the MSI and setup.exe are code-signed from `v1.1.4` on (see [Code signing policy](#code-signing-policy)); the publisher is shown as "Open Source Developer MUSTAFA SADIK". The certificate is new, so for a while SmartScreen may still warn on the download. Choose **More info › Run anyway** if you trust it. Releases up to `v1.1.3` are unsigned.
+
+**macOS:** the dmg is not signed yet. Open the app the first time with right-click › Open. The release process is described in [`packaging/README.md`](packaging/README.md).
 
 ## Tools
 
@@ -159,7 +161,19 @@ Contributing: one tool per PR — `src/<category>/<id>.ts`, i18n entries in `pac
 | **K4** ✓ | Packaging (winget, AUR, Homebrew), generated tool list, GitHub releases → 1.0 tag |
 | **K5** ✓ (1.1) | Pipelines, plugin loader, `kit add` + signed [`kit-tools`](https://github.com/kotilo-dev/kit-tools) repo |
 | 1.1.1 – 1.1.3 ✓ | Every Settings section, hand edits of `config.toml` applied live, new app icon, layout and wording fixes |
-| Next | Submit to winget, Homebrew and the AUR; code signing |
+| Next | Submit to winget, Homebrew and the AUR; macOS signing |
+
+## Code signing policy
+
+Windows releases from `v1.1.4` on are signed with a Certum Open Source Code Signing certificate issued to "Open Source Developer MUSTAFA SADIK" (issuer: Certum Code Signing 2021 CA), with an RFC 3161 timestamp so signatures stay valid after the certificate expires. Releases up to and including `v1.1.3` are unsigned. macOS and Linux packages are not code-signed by this project yet. The CLI (`kotilo-kit-cli-v<version>.cjs`) is a Node.js script, which Authenticode does not cover.
+
+- **What is signed:** the MSI and the setup.exe, and every executable and library inside them: `kotilo-kit.exe`, the uninstaller and the installer's NSIS plugins.
+- **Builds:** a `v*` tag runs the release workflow on GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml)), which builds all platforms into a draft release. The Windows installers are then rebuilt from the same tagged commit on the maintainer's machine and signed there ([`scripts/release-windows-signed.ps1`](scripts/release-windows-signed.ps1)), because the certificate's key lives in Certum's cloud (SimplySign) and is unlocked with a one-time code from the maintainer's phone. The script refuses to upload unless the tree matches the tag exactly, and checks every signed file before it replaces the draft's unsigned Windows assets.
+- **Committers and reviewers:** [@xmsadik](https://github.com/xmsadik). Changes from other contributors are reviewed by a committer before they are merged.
+- **Approvers:** [@xmsadik](https://github.com/xmsadik) is the only person who can sign; each signing session needs the one-time code from the phone.
+- **Team security:** everyone with write access to the repository uses multi-factor authentication; the signing key never leaves Certum's cloud service and is not a CI secret.
+
+**Privacy:** this program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The only network call is `kit add` (CLI) or Settings › Plugins › "Add from kit-tools…", which downloads the signed tool index and the chosen tool from `kotilo.dev/kit-tools` and asks every time. There is no telemetry, no update check and no clipboard history.
 
 ## Türkçe
 
