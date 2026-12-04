@@ -6,3 +6,4 @@ coverage/
 target/
 *.tsbuildinfo
 apps/desktop/src-tauri/gen/
+promo/

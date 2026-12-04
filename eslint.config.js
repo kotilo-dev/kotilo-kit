@@ -26,7 +26,7 @@ const BANNED_IMPORTS = {
 };
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/target/**', '**/gen/**', 'docs/**'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/target/**', '**/gen/**', 'docs/**', 'promo/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
